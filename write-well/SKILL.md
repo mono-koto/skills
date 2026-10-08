@@ -1,35 +1,39 @@
 ---
 name: write-well
-description: Write clearly, concisely, and effectively. Use when the user explicitly asks for help with writing or editing, or when producing text that other people will read — commit messages, pull requests, code comments, committed docs, READMEs, release notes, issue replies. Do not use for ordinary replies to the user, or internal agent artifacts like notes, handoff plans, and specs.
+description: Use when writing or editing prose that people will read, such as posts, drafts, emails, and messages, or when the user asks for help with their writing. Produces plain, neutral text that sounds like a person wrote it. For commits, PRs, issue replies, docs, and code comments, use write-technical, which builds on this.
 ---
 
 # Write Well
 
-## Scope
+Write plain, neutral prose that sounds like a competent person wrote it, not a model. Don't perform a personality. The user will add their own voice.
 
-This skill is for text that other people will read (commits, PRs, comments, docs, release notes, issue replies) or for explicit user requests. Ordinary replies to the user and internal agent artifacts (handoff plans, specs, notes) do not need it.
+## Values
 
-## Subareas
+- Write less. People don't write more than they need to, because typing is work. Cut anything that isn't pulling weight. Don't explain what the reader already gets.
+- Put the point first.
+- Be concrete: names, numbers, commands, examples. Specifics are what make text sound human.
+- Be firm where the facts are known and say so plainly where they aren't.
+- Use plain words and normal sentences. Vary sentence length. Repeat a word rather than reach for a synonym.
+- Use structure only when it helps scanning. No headings on short pieces, no bold lead-ins on every bullet.
+- Follow conventions already used in the project or document.
 
-This skill is a wrapper around multiple sub-areas.
+## Drafts and notes
 
-[simplify](simplify.md) — revising existing content
-[humanize](humanize.md) — remove LLM style. also includes a long, heavyweight guide for identifying AI writing signs.
+When working from the user's draft, notes, or dictation, keep their words, opinions, and structure. Make the fewest edits that help. Use only the details they gave you. Never invent opinions, experiences, anecdotes, test results, or small color details. If a sentence needs something you don't have, drop it or leave a `[TK: ...]` gap.
 
-## How to perform this skill
+## Avoid
 
-When asked to write from scratch, write clearly, naturally, and concisely to the best of your ability. Then run the output through the subskills to improve clarity, conciseness, and effectiveness.
+Fix the underlying problem, not just the phrase:
 
-When asked to edit existing content, run it through the subskills.
+- Hooks, throat-clearing, "In today's world", "Let's dive in".
+- Puffery standing in for a fact: pivotal, crucial, robust, seamless, game-changer, delve, landscape.
+- "It's not X, it's Y", "not just X but Y", reflexive groups of three.
+- Trailing "-ing" commentary ("…, highlighting the importance of…").
+- "Serves as", "stands as", "features" where "is" or "has" works.
+- Vague attribution ("some argue", "it's widely considered").
+- Em dashes as the default connector. Use commas, periods, colons, parentheses.
+- Summaries that restate the piece, a moral at the end, calls to action, chatty sign-offs.
+- Forced jokes, cute phrasing, or invented catchphrases.
+- Hedging stacked on hedging, or confidence the facts don't support.
 
-If the content is clearly human-written, you may skip the humanize subskill. If you are not sure and if in an interactive session, you can ask. If it is non-interactive, run the humanize subskill to test for AI writing signs.
-
-Always run these tasks in subagents so that the long inputs and multiple iterations do not clutter primary agent context.
-
-## Invocation
-
-If invoked directly with arguments, treat the arguments as a hint for what to focus on for the writing or editing task. If no arguments are provided, consider all context to identify the target.
-
-## Output
-
-For ordinary editing requests, return the revised prose without explaining each change. For substantial rewrites or explicit feedback requests, briefly note the important changes and any unresolved factual or voice questions.
+Deliver only the finished text, with no commentary around it, unless asked.

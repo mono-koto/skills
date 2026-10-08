@@ -14,8 +14,8 @@ the open `SKILL.md` format and can be installed with
 | `subagent-tuning` | Choosing models and reasoning effort for delegated work | Uses the harness's available subagent, model, provider, and effort controls. |
 | `worktrunk` | Managing git worktrees with Worktrunk (`wt`) | Requires the `wt` CLI. Manages worktrees and may generate templatized `.env` files and LLM summaries. |
 | `worth-testing` | Deciding whether a test is worth writing or keeping, and pushing back on unnecessary tests | Reads the test and the change under test. Presses the agent to delete or skip tests that cannot name the bug they catch. |
-| `write-good-commit-messages` | Writing a Git commit message | Reads project conventions and Git history. |
-| `write-well` | Writing and revising clear, concise prose | Simplifies existing text and removes AI-style writing. |
+| `write-technical` | Writing commits, PRs, review comments, issue replies, docs, and code comments | Loads `write-well`. Reads project conventions and Git history. |
+| `write-well` | Writing posts, drafts, and messages | Plain, neutral prose without AI-style tics. |
 
 ## Install
 
