@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VM="${MACVM_NAME:-macdev}"
+KEY="${MACVM_KEY:-$HOME/.ssh/tart_vm_ed25519}"
+IMAGE_DEFAULT="ghcr.io/cirruslabs/macos-golden-gate-base:latest"
+SSH_OPTS=(-i "$KEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=no
+  -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=5)
+BREW_ENV='eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null)";'
+
+usage() {
+  cat <<EOF
+usage: macvm <command> [args]   (VM: $VM, set MACVM_NAME to change)
+
+  create [image]        clone image, size VM, install SSH key, copy host Xcode
+  up                    start headless and wait for the desktop session
+  down                  stop the VM
+  status                show state and IP
+  run '<cmd>'           run a shell command in the guest (Homebrew on PATH)
+  ssh                   open an interactive shell in the guest
+  push <dir> [dest]     copy a git checkout's files to ~/src/<name> in the guest
+  pull <guest> <host>   copy a file or directory from the guest
+  shot <host.png>       screenshot the guest desktop to a host file
+EOF
+}
+
+state() { tart list --format json | python3 -c "import json,sys; print(next((v['State'] for v in json.load(sys.stdin) if v['Name']=='$VM'), 'missing'))"; }
+ip() { tart ip "$VM"; }
+gssh() { ssh "${SSH_OPTS[@]}" "admin@$(ip)" "$@"; }
+grun() { gssh "$BREW_ENV $*"; }
+
+wait_ready() {
+  for _ in $(seq 1 90); do
+    if gssh 'pgrep -qx Dock' 2>/dev/null; then sleep 3; return 0; fi
+    sleep 2
+  done
+  echo "macvm: $VM did not reach the desktop in time" >&2
+  return 1
+}
+
+up() {
+  if [ "$(state)" != running ]; then
+    nohup tart run "$VM" --no-graphics >"$HOME/.tart/$VM.log" 2>&1 &
+    disown
+  fi
+  wait_ready
+}
+
+create() {
+  local image="${1:-$IMAGE_DEFAULT}"
+  [ "$(state)" = missing ] || { echo "macvm: $VM already exists" >&2; exit 1; }
+  [ -f "$KEY" ] || ssh-keygen -q -t ed25519 -N '' -C tart-vm -f "$KEY"
+  tart clone "$image" "$VM"
+  tart set "$VM" --cpu "${MACVM_CPU:-4}" --memory "${MACVM_MEMORY:-8192}" \
+    --disk-size "${MACVM_DISK:-80}" --display 1280x800
+  nohup tart run "$VM" --no-graphics >"$HOME/.tart/$VM.log" 2>&1 &
+  disown
+  until tart exec "$VM" true 2>/dev/null; do sleep 3; done
+  tart exec "$VM" bash -c "mkdir -p ~/.ssh && chmod 700 ~/.ssh && echo '$(cat "$KEY.pub")' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+  wait_ready
+  local xcode
+  xcode="$(xcode-select -p | sed 's|/Contents/Developer$||')"
+  echo "copying $xcode into the guest"
+  tar -cf - -C "$(dirname "$xcode")" "$(basename "$xcode")" | gssh 'sudo tar -xpf - -C /Applications'
+  gssh "sudo xcode-select -s '/Applications/$(basename "$xcode")' && sudo xcodebuild -license accept && sudo xcodebuild -runFirstLaunch >/dev/null && xcodebuild -version"
+}
+
+push() {
+  local src="${1:?push needs a directory}" dest="${2:-}"
+  src="$(cd "$src" && pwd)"
+  dest="${dest:-src/$(basename "$src")}"
+  gssh "mkdir -p '$dest'"
+  git -C "$src" ls-files -co --exclude-standard -z |
+    rsync -a --from0 --files-from=- -e "ssh ${SSH_OPTS[*]}" "$src/" "admin@$(ip):$dest/"
+  echo "pushed $src to ~/$dest"
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  create) create "$@" ;;
+  up) up ;;
+  down) tart stop "$VM" ;;
+  status) echo "$VM: $(state)"; [ "$(state)" = running ] && echo "ip: $(ip)" || true ;;
+  run) grun "$@" ;;
+  ssh) ssh -t "${SSH_OPTS[@]}" "admin@$(ip)" ;;
+  push) push "$@" ;;
+  pull) scp -r "${SSH_OPTS[@]}" "admin@$(ip):${1:?}" "${2:?}" ;;
+  shot) gssh 'screencapture -x /tmp/macvm-shot.png' && scp "${SSH_OPTS[@]}" "admin@$(ip):/tmp/macvm-shot.png" "${1:?shot needs a host path}" && echo "${1}" ;;
+  *) usage; [ -z "$cmd" ] || [ "$cmd" = help ] || exit 1 ;;
+esac

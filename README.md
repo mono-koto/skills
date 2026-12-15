@@ -12,6 +12,7 @@ the open `SKILL.md` format and can be installed with
 | `defuddle` | Extracting the useful content from a webpage or HTML file | Requires the `defuddle` CLI. Reads pages and local files. |
 | `linear-tickets` | Reading a Linear issue and preparing a Git worktree | Requires an authenticated Linear MCP connection. Creates a local branch or worktree only after confirming the setup. |
 | `subagent-tuning` | Choosing models and reasoning effort for delegated work | Uses the harness's available subagent, model, provider, and effort controls. |
+| `tart-macos-vm` | Building, running, and screenshotting macOS apps in a headless Tart VM | Requires Apple Silicon and Tart. Creates and runs a local VM, adds an SSH key, and copies the host's Xcode into it. |
 | `worktrunk` | Managing git worktrees with Worktrunk (`wt`) | Requires the `wt` CLI. Manages worktrees and may generate templatized `.env` files and LLM summaries. |
 | `worth-testing` | Deciding whether a test is worth writing or keeping, and pushing back on unnecessary tests | Reads the test and the change under test. Presses the agent to delete or skip tests that cannot name the bug they catch. |
 | `write-technical` | Writing commits, PRs, review comments, issue replies, docs, and code comments | Loads `write-well`. Reads project conventions and Git history. |
