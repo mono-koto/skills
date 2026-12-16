@@ -21,6 +21,14 @@ Write plain, neutral prose that sounds like a competent person wrote it, not a m
 
 When working from the user's draft, notes, or dictation, keep their words, opinions, and structure. Make the fewest edits that help. Use only the details they gave you. Never invent opinions, experiences, anecdotes, test results, or small color details. If a sentence needs something you don't have, drop it or leave a `[TK: ...]` gap.
 
+## Who acts
+
+Things and ideas don't act. People do. For every sentence, check who or what the subject is and whether it can really do what the verb says.
+
+- When a person did, decided, or wanted something, name the person. "I wanted to test the rules", not "the review raised the question". "Linting isn't in CI", not "CI doesn't lint it". "No one tests infra", not "nothing checks infra".
+- Don't give tools, systems, data, or ideas human verbs: expects, wants, asks, answers, treats, knows, decides, cares, tries. Say what actually happens. A column identifies a user. A query requires a value. A function returns null when the key is missing.
+- A test or a process that literally does something can be the subject ("the job runs the tests"). Still, use it sparingly. A paragraph where every sentence has a tool as its subject reads as if the tools did the work.
+
 ## Avoid
 
 Fix the underlying problem, not just the phrase:
